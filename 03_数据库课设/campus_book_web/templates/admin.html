@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}管理后台 · 二手书交易平台{% endblock %}
+{% block content %}
+
+<div class="crumb"><a href="{{ url_for('index') }}">首页</a> / 管理后台</div>
+<h1>管理后台</h1>
+
+<div class="tabs">
+  <div class="section-head"><h2>待审核挂单（{{ pending|length }}）</h2>
+    <span class="muted">审核通过后才会在在售书架显示</span></div>
+  {% if pending %}
+  <table class="table">
+    <tr><th>挂单</th><th>教材</th><th>卖家</th><th>成色</th><th>售价</th><th>操作</th></tr>
+    {% for l in pending %}
+    <tr>
+      <td>#{{ l.listing_id }}</td><td>{{ l.title }}</td><td>{{ l.seller }}</td>
+      <td>{{ l.book_cond }}</td><td>¥{{ l.price }}</td>
+      <td>
+        <button class="btn-sm primary" onclick="audit({{ l.listing_id }},'已通过')">通过</button>
+        <button class="btn-sm" onclick="audit({{ l.listing_id }},'rejected')">驳回</button>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">没有待审核挂单。</div>{% endif %}
+</div>
+
+<div class="two-col">
+  <div class="tabs">
+    <h2>各学院交易统计（v_college_stats）</h2>
+    <table class="table">
+      <tr><th>学院</th><th>成交单数</th><th>交易总额</th></tr>
+      {% for s in stats %}<tr><td>{{ s.college_name }}</td><td>{{ s.成交单数 }}</td><td>¥{{ s.交易总额 }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="tabs">
+    <h2>热销教材榜（v_hot_books）</h2>
+    <table class="table">
+      <tr><th>教材</th><th>销量</th><th>平均评分</th></tr>
+      {% for h in hot %}<tr><td>{{ h.title }}</td><td>{{ h.销量 }}</td><td>{{ h.平均评分 or '—' }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+{% endblock %}

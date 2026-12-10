@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'login' %}登录{% else %}注册{% endif %} · 二手书交易平台{% endblock %}
+{% block content %}
+
+<div class="auth-box">
+  <h2>{% if mode == 'login' %}账号登录{% else %}新用户注册{% endif %}</h2>
+
+  {% if mode == 'login' %}
+  <form method="post" class="form">
+    <label>用户名<input name="username" required placeholder="如 zhang01"></label>
+    <label>密码<input type="password" name="password" required placeholder="测试账号密码 pass123"></label>
+    <button type="submit" class="btn primary block">登录</button>
+  </form>
+  <p class="auth-tip">没有账号？<a href="{{ url_for('register') }}">立即注册</a></p>
+  <p class="hint">演示账号：zhang01 / pass123　管理员：需数据库内 role='管理员' 的账号</p>
+  {% else %}
+  <form method="post" class="form">
+    <label>学号<input name="student_no" required placeholder="如 2025010199"></label>
+    <label>用户名（登录用，唯一）<input name="username" required placeholder="如 zhang01"></label>
+    <label>昵称（别人看到的名字）<input name="nickname" required placeholder="如 书虫小张"></label>
+    <label>手机号<input name="phone" placeholder="选填，11位"></label>
+    <label>专业
+      <select name="major_id">
+        <option value="">— 选填 —</option>
+        {% for m in majors %}<option value="{{ m.major_id }}">{{ m.major_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>密码<input type="password" name="password" required></label>
+    <button type="submit" class="btn primary block">注册</button>
+  </form>
+  <p class="auth-tip">已有账号？<a href="{{ url_for('login') }}">去登录</a></p>
+  {% endif %}
+</div>
+
+{% endblock %}

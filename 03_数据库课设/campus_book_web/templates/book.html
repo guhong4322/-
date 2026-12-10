@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · 二手书交易平台{% endblock %}
+{% block content %}
+
+<div class="crumb"><a href="{{ url_for('index') }}">在售书架</a> / {{ book.title }}</div>
+
+<section class="detail-head">
+  <div>
+    <h1>{{ book.title }}</h1>
+    <p class="meta">作者：{{ book.author or '佚名' }} · 出版社：{{ book.publisher or '—' }} · {{ book.edition }}</p>
+    <p class="meta">ISBN：{{ book.isbn }} · 新书定价 ¥{{ book.price_new }}</p>
+  </div>
+  <div class="detail-price"><span>¥</span>{{ book.price_new }}</div>
+</section>
+
+<div class="section-head">
+  <h2>在售挂单（{{ listings|length }}）</h2>
+  <span class="muted">已通过审核且状态为在售</span>
+</div>
+
+{% if listings %}
+<div class="list">
+  {% for l in listings %}
+  <div class="list-item">
+    <div class="li-main">
+      <span class="cond">{{ l.book_cond }}</span>
+      <strong class="li-price">¥{{ l.price }}</strong>
+      <span class="muted">卖家 {{ l.seller }} · 信用 {{ l.credit_score }}</span>
+    </div>
+    <p class="muted">{{ l.description or '暂无描述' }}</p>
+    <div class="li-actions">
+      {% if current_user %}
+      <button class="btn-sm primary" onclick="placeOrder({{ l.listing_id }})">立即购买</button>
+      <button class="btn-sm" onclick="favorite({{ l.listing_id }})">收藏</button>
+      {% else %}
+      <a class="btn-sm" href="{{ url_for('login') }}">登录后购买</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">这本书目前没有在售挂单。</div>
+{% endif %}
+
+<div class="card want-card">
+  <h3>想要这本书？发布求购</h3>
+  {% if current_user %}
+  <form onsubmit="addWant(event, {{ book.book_id }})" class="inline-form">
+    <input type="number" name="max_price" step="0.01" min="0.01" placeholder="心理最高价(元)" required>
+    <button type="submit" class="btn primary">发布求购</button>
+  </form>
+  <p class="hint">新挂单价格 ≤ 心理价时，存储过程 sp_match_want 将自动匹配。</p>
+  {% else %}
+  <p class="muted">登录后可以发布求购单。</p>
+  {% endif %}
+</div>
+
+{% endblock %}

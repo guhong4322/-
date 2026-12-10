@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}我的挂单 · 二手书交易平台{% endblock %}
+{% block content %}
+
+<div class="crumb"><a href="{{ url_for('my_center') }}">个人中心</a> / 我的挂单</div>
+<div class="section-head"><h1>我的挂单</h1><a class="btn-sm primary" href="{{ url_for('new_listing') }}">发布新挂单</a></div>
+
+{% if items %}
+<table class="table">
+  <tr><th>编号</th><th>教材</th><th>成色</th><th>售价</th><th>状态</th><th>审核</th><th>发布时间</th></tr>
+  {% for l in items %}
+  <tr>
+    <td>#{{ l.listing_id }}</td><td>{{ l.title }}</td><td>{{ l.book_cond }}</td>
+    <td>¥{{ l.price }}</td>
+    <td><span class="status s-{{ l.status }}">{{ l.status }}</span></td>
+    <td>{{ l.audit_status }}</td><td class="muted">{{ l.pub_time }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<div class="empty">还没有挂单。<a href="{{ url_for('new_listing') }}">去发布一件</a></div>
+{% endif %}
+
+{% endblock %}

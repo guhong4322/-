@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}在售书架 · 二手书交易平台{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>淘一本书，遇见知识</h1>
+    <p>让每一本教材流转起来</p>
+  </div>
+  <form class="search" method="get" action="{{ url_for('index') }}">
+    <input type="text" name="kw" value="{{ kw }}" placeholder="搜索书名 / 作者 / ISBN">
+    <button type="submit">搜索</button>
+  </form>
+</section>
+
+<div class="section-head">
+  <h2>{% if kw %}搜索「{{ kw }}」的结果{% else %}在售书架{% endif %}</h2>
+  <span class="muted">共 {{ books|length }} 件商品 · 数据来自视图 v_在售书架</span>
+</div>
+
+{% if books %}
+<div class="grid">
+  {% for b in books %}
+  <article class="card">
+    <div class="card-top">
+      <span class="cond">{{ b.book_cond }}</span>
+      {% if b.credit_score >= 110 %}<span class="badge">高信用卖家</span>{% endif %}
+    </div>
+    <h3><a href="{{ url_for('book_detail', book_id=b.book_id) }}">{{ b.title }}</a></h3>
+    <p class="meta">{{ b.author or '佚名' }} · {{ b.isbn }}</p>
+    {% if b.course_name %}<p class="course">课程：{{ b.course_name }}</p>{% endif %}
+    <div class="price-row">
+      <span class="price">¥{{ b.price }}</span>
+      <span class="orig">原价 ¥{{ b.price_new }}</span>
+    </div>
+    <div class="card-foot">
+      <span>卖家 {{ b.seller }} · 信用 {{ b.credit_score }}</span>
+      <a class="btn-sm" href="{{ url_for('book_detail', book_id=b.book_id) }}">查看</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">暂无在售书籍{% if kw %}，换个关键词试试{% endif %}。</div>
+{% endif %}
+
+{% endblock %}

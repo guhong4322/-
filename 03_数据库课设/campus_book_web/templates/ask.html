@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}智能问答 · 二手书交易平台{% endblock %}
+
+{% block content %}
+<h1>智能问答</h1>
+<p class="muted" style="margin:-8px 0 20px">用中文提问，直接返回查询结果</p>
+
+<div class="ask-main">
+  <form id="ask-form" class="ask-form" autocomplete="off">
+    <input id="ask-input" type="text" placeholder="例如：一共有多少本图书？" maxlength="500">
+    <button type="submit" class="btn primary" id="ask-btn">提问</button>
+  </form>
+
+  <div class="ask-examples">
+    <span class="muted">试试这些：</span>
+    {% for ex in examples %}
+      <button type="button" class="chip" data-q="{{ ex }}">{{ ex }}</button>
+    {% endfor %}
+  </div>
+
+  <div id="ask-status" class="ask-status" hidden></div>
+  <div id="ask-result" class="ask-result" hidden></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById('ask-form');
+  const input = document.getElementById('ask-input');
+  const btn = document.getElementById('ask-btn');
+  const statusEl = document.getElementById('ask-status');
+  const resultEl = document.getElementById('ask-result');
+  let busy = false;
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (busy) return;
+    const q = input.value.trim();
+    if (!q) { input.focus(); return; }
+    busy = true;
+    btn.disabled = true;
+    btn.textContent = '查询中…';
+    statusEl.hidden = false;
+    statusEl.className = 'ask-status loading';
+    statusEl.textContent = '正在查询…';
+    resultEl.hidden = true;
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        body: new URLSearchParams({ question: q })
+      });
+      const r = await res.json();
+      if (r.ok) {
+        statusEl.hidden = true;
+        resultEl.hidden = false;
+        resultEl.innerHTML = r.html || '';
+        if (!r.html) {
+          resultEl.textContent = r.answer || '（无结果）';
+          resultEl.className = 'ask-result ask-plain';
+        } else {
+          resultEl.className = 'ask-result';
+        }
+      } else {
+        statusEl.className = 'ask-status error';
+        statusEl.textContent = r.msg || '查询失败';
+      }
+    } catch (err) {
+      statusEl.className = 'ask-status error';
+      statusEl.textContent = '网络异常：' + err.message;
+    } finally {
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = '提问';
+    }
+  });
+
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      input.value = chip.dataset.q;
+      form.requestSubmit();
+    });
+  });
+})();
+</script>
+{% endblock %}

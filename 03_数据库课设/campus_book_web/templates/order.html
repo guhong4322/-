@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}订单 #{{ order.order_id }} · 二手书交易平台{% endblock %}
+{% block content %}
+
+<div class="crumb"><a href="{{ url_for('my_center') }}">个人中心</a> / 订单 #{{ order.order_id }}</div>
+
+<section class="card order-card">
+  <div class="section-head"><h1>订单 #{{ order.order_id }}</h1>
+    <span class="status s-{{ order.status }}">{{ order.status }}</span></div>
+  <div class="order-grid">
+    <div><span class="muted">教材</span><strong>{{ order.title }}</strong></div>
+    <div><span class="muted">ISBN</span><strong>{{ order.isbn }}</strong></div>
+    <div><span class="muted">卖家</span><strong>{{ order.seller }}</strong></div>
+    <div><span class="muted">买家</span><strong>{{ order.buyer }}</strong></div>
+    <div><span class="muted">成交金额</span><strong class="price">¥{{ order.amount }}</strong></div>
+    <div><span class="muted">下单时间</span><strong>{{ order.create_time }}</strong></div>
+  </div>
+
+  {% if current_user.user_id == order.buyer_id %}
+  <div class="state-ops">
+    <h3>当前状态</h3>
+    {% if order.status == '待付款' %}
+      <button class="btn-sm primary" onclick="setStatus({{ order.order_id }},'已付款')">确认付款 → 已付款</button>
+      <button class="btn-sm" onclick="setStatus({{ order.order_id }},'已取消')">取消订单</button>
+    {% elif order.status == '已付款' %}
+      <button class="btn-sm primary" onclick="setStatus({{ order.order_id }},'已发货')">标记发货 → 已发货</button>
+    {% elif order.status == '已发货' %}
+      <button class="btn-sm primary" onclick="setStatus({{ order.order_id }},'已完成')">确认收货 → 已完成</button>
+      <p class="hint">完成后触发器 订单完成联动 会自动：挂单置 sold + 卖家信用 +5 + 写信用流水。</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+
+{% if order.status == '已完成' %}
+<section class="card">
+  <h3>交易评价</h3>
+  {% if review %}
+    <p>已评价：{{ '★' * review.rating }} {{ review.content }}</p>
+  {% elif current_user.user_id == order.buyer_id %}
+    <form onsubmit="addReview(event, {{ order.order_id }}, {{ order.seller_id if order.seller_id else 0 }})" class="form">
+      <label>评分
+        <select name="rating"><option value="5">5 星</option><option value="4">4 星</option>
+        <option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select>
+      </label>
+      <label>评价内容<textarea name="content" rows="2"></textarea></label>
+      <button type="submit" class="btn primary">提交评价</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endblock %}

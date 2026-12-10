@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}二手书交易平台{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark">CB</span>
+      <span>二手书交易平台</span>
+    </a>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">在售书架</a>
+      <a href="{{ url_for('ask') }}">智能问答</a>
+      {% if current_user %}
+        <a href="{{ url_for('new_listing') }}">发布挂单</a>
+        <a href="{{ url_for('my_center') }}">个人中心</a>
+        {% if current_user.role == '管理员' %}<a href="{{ url_for('管理员') }}">管理后台</a>{% endif %}
+        <span class="user-chip">{{ current_user.nickname }} · 信用 {{ current_user.credit_score }}</span>
+        <a href="{{ url_for('logout') }}">退出</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">登录</a>
+        <a class="btn-sm primary" href="{{ url_for('register') }}">注册</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs %}
+      {% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

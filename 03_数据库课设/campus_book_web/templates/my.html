@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}个人中心 · 二手书交易平台{% endblock %}
+{% block content %}
+
+<div class="crumb"><a href="{{ url_for('index') }}">首页</a> / 个人中心</div>
+<h1>个人中心</h1>
+
+<section class="stat-grid">
+  <div class="stat"><span class="stat-num">{{ current_user.credit_score }}</span><span class="stat-label">信用分</span></div>
+  <div class="stat"><span class="stat-num">{{ summary.累计卖出 if summary else 0 }}</span><span class="stat-label">累计卖出</span></div>
+  <div class="stat"><span class="stat-num">{{ summary.平均获评 or '—' if summary else '—' }}</span><span class="stat-label">平均获评</span></div>
+  <div class="stat"><span class="stat-num">{{ orders|length }}</span><span class="stat-label">我的订单</span></div>
+</section>
+<p class="hint">数据来自视图 v_user_summary（信用分 + 成交量 + 平均获评）</p>
+
+<div class="tabs">
+  <h2>我的订单</h2>
+  {% if orders %}
+  <table class="table">
+    <tr><th>订单</th><th>教材</th><th>卖家</th><th>金额</th><th>状态</th><th>操作</th></tr>
+    {% for o in orders %}
+    <tr>
+      <td>#{{ o.order_id }}</td><td>{{ o.title }}</td><td>{{ o.seller }}</td>
+      <td>¥{{ o.amount }}</td><td><span class="status s-{{ o.status }}">{{ o.status }}</span></td>
+      <td><a href="{{ url_for('order_detail', order_id=o.order_id) }}">详情</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">还没有订单。</div>{% endif %}
+</div>
+
+<div class="two-col">
+  <div class="tabs">
+    <h2>我的挂单</h2>
+    {% if my_listings %}
+    <table class="table">
+      <tr><th>教材</th><th>成色</th><th>售价</th><th>状态</th></tr>
+      {% for l in my_listings %}
+      <tr><td>{{ l.title }}</td><td>{{ l.book_cond }}</td><td>¥{{ l.price }}</td>
+          <td>{{ l.status }} / {{ l.audit_status }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<div class="empty">还没有挂单。</div>{% endif %}
+  </div>
+  <div class="tabs">
+    <h2>我的收藏 / 求购</h2>
+    {% if favorites %}
+      <p>收藏 {{ favorites|length }} 件：</p>
+      <ul>{% for f in favorites %}<li>{{ f.title }} · ¥{{ f.price }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if wants %}
+      <p>求购 {{ wants|length }} 条：</p>
+      <ul>{% for w in wants %}<li>{{ w.title }} · 最高 ¥{{ w.max_price }} · {{ w.status }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if not favorites and not wants %}<div class="empty">暂无收藏和求购。</div>{% endif %}
+  </div>
+</div>
+
+{% endblock %}
